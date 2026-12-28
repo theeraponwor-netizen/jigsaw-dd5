@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-do List (แอปจดบันทึกงาน) - นายธีรพล วรสาร</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* กำหนดฟอนต์หลักเป็น Prompt */
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e6eeff 50%, #fdf2f8 100%);
+            min-height: 100vh;
+        }
+        /* ตกแต่ง Scrollbar ให้ดูสวยงาม */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Animation สำหรับการ์ดงาน */
+        @keyframes fadeInSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .task-card {
+            animation: fadeInSlide 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col min-h-screen">
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 backdrop-blur-md p-2.5 rounded-2xl shadow-inner">
+                    <i class="fa-solid fa-check-double text-2xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-wide">To-do List</h1>
+                    <p class="text-xs sm:text-sm text-indigo-100 font-light">แอปจดบันทึกงานและสิ่งที่ต้องทำ</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 bg-white/15 backdrop-blur-sm px-4 py-1.5 rounded-full border border-white/20 text-xs sm:text-sm">
+                <i class="fa-solid fa-user-pen text-pink-200"></i>
+                <span>ผู้พัฒนา: <strong>นายธีรพล วรสาร</strong></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+        <!-- 1. Dashboard Summary Cards -->
+        <section aria-label="สรุปภาพรวมงาน" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- งานทั้งหมด -->
+            <div class="bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-2xl p-5 shadow-md hover:shadow-xl transition-shadow flex items-center justify-between">
+                <div>
+                    <p class="text-blue-100 text-sm font-medium mb-1">งานทั้งหมด</p>
+                    <h2 id="stat-total" class="text-3xl font-bold">0</h2>
+                    <p class="text-xs text-blue-100 mt-1">รายการในระบบ</p>
+                </div>
+                <div class="bg-white/20 w-14 h-14 rounded-2xl flex items-center justify-center">
+                    <i class="fa-solid fa-layer-group text-2xl"></i>
+                </div>
+            </div>
+
+            <!-- กำลังดำเนินการ / ยังไม่เสร็จ -->
+            <div class="bg-gradient-to-br from-amber-400 to-orange-500 text-white rounded-2xl p-5 shadow-md hover:shadow-xl transition-shadow flex items-center justify-between">
+                <div>
+                    <p class="text-amber-50 text-sm font-medium mb-1">กำลังดำเนินการ</p>
+                    <h2 id="stat-pending" class="text-3xl font-bold">0</h2>
+                    <p class="text-xs text-amber-50 mt-1">รายการที่ต้องทำ</p>
+                </div>
+                <div class="bg-white/20 w-14 h-14 rounded-2xl flex items-center justify-center">
+                    <i class="fa-solid fa-clock text-2xl"></i>
+                </div>
+            </div>
+
+            <!-- เสร็จแล้ว -->
+            <div class="bg-gradient-to-br from-emerald-400 to-teal-600 text-white rounded-2xl p-5 shadow-md hover:shadow-xl transition-shadow flex items-center justify-between">
+                <div>
+                    <p class="text-emerald-50 text-sm font-medium mb-1">เสร็จแล้ว</p>
+                    <h2 id="stat-completed" class="text-3xl font-bold">0</h2>
+                    <p class="text-xs text-emerald-50 mt-1">รายการที่สำเร็จ</p>
+                </div>
+                <div class="bg-white/20 w-14 h-14 rounded-2xl flex items-center justify-center">
+                    <i class="fa-solid fa-circle-check text-2xl"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Form for Adding New Task -->
+        <section class="bg-white rounded-3xl shadow-md border border-slate-100 p-5 sm:p-6">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="bg-indigo-100 text-indigo-600 w-8 h-8 rounded-xl flex items-center justify-center">
+                    <i class="fa-solid fa-plus"></i>
+                </span>
+                <h2 class="text-lg font-bold text-slate-800">เพิ่มรายการงานใหม่</h2>
+            </div>
+
+            <form id="add-task-form" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- ชื่อรายการงาน -->
+                    <div class="md:col-span-2">
+                        <label for="task-title" class="block text-sm font-medium text-slate-700 mb-1">
+                            ชื่อรายการงาน <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" id="task-title" required
+                            placeholder="เช่น ส่งรายงานวิชาฐานข้อมูล, อ่านหนังสือสอบ..."
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition">
+                    </div>
+
+                    <!-- วันที่กำหนดส่ง -->
+                    <div>
+                        <label for="task-due-date" class="block text-sm font-medium text-slate-700 mb-1">
+                            วันที่กำหนดส่ง <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="date" id="task-due-date" required
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition">
+                    </div>
+                </div>
+
+                <!-- รายละเอียดงาน -->
+                <div>
+                    <label for="task-desc" class="block text-sm font-medium text-slate-700 mb-1">
+                        รายละเอียดงาน
+                    </label>
+                    <textarea id="task-desc" rows="2"
+                        placeholder="ระบุรายละเอียดเพิ่มเติมของงาน เช่น หัวข้อที่ต้องทำ, หมายเหตุ..."
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition resize-none"></textarea>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit"
+                        class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-medium shadow-md hover:shadow-lg transform active:scale-95 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>บันทึกรายการงาน</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- 3. Filter & Search Bar -->
+        <section class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-white/80 backdrop-blur-sm p-4 rounded-2xl shadow-sm border border-white">
+            <!-- ปุ่มกรองสถานะ -->
+            <div class="flex flex-wrap gap-2" role="group" aria-label="ตัวกรองสถานะงาน">
+                <button data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-sm font-medium transition bg-indigo-600 text-white shadow-sm">
+                    <i class="fa-solid fa-list mr-1"></i> ทั้งหมด
+                </button>
+                <button data-filter="pending" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium transition bg-slate-100 text-slate-600 hover:bg-amber-100 hover:text-amber-700">
+                    <i class="fa-solid fa-spinner mr-1"></i> กำลังดำเนินการ
+                </button>
+                <button data-filter="completed" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium transition bg-slate-100 text-slate-600 hover:bg-emerald-100 hover:text-emerald-700">
+                    <i class="fa-solid fa-check mr-1"></i> เสร็จแล้ว
+                </button>
+            </div>
+
+            <!-- ช่องค้นหา -->
+            <div class="relative w-full md:w-72">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" id="search-input"
+                    placeholder="ค้นหาชื่อรายการงาน..."
+                    class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm transition">
+            </div>
+        </section>
+
+        <!-- 4. Task List Display -->
+        <section aria-label="รายการงานทั้งหมด">
+            <div id="task-list" class="space-y-3">
+                <!-- การ์ดรายการงานจะถูกสร้างด้วย JavaScript ที่นี่ -->
+            </div>
+
+            <!-- กรณีไม่มีข้อมูล -->
+            <div id="empty-state" class="hidden text-center py-12 bg-white/70 rounded-3xl border border-dashed border-slate-300">
+                <div class="bg-indigo-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 text-indigo-400">
+                    <i class="fa-solid fa-clipboard-list text-3xl"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-slate-700">ยังไม่มีรายการงานในหมวดหมู่นี้</h3>
+                <p class="text-sm text-slate-500 mt-1">ลองเพิ่มรายการงานใหม่จากแบบฟอร์มด้านบน หรือเปลี่ยนตัวกรองการค้นหา</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white/80 border-t border-slate-200/80 py-5 mt-8">
+        <div class="max-w-5xl mx-auto px-4 text-center text-sm text-slate-500 space-y-1">
+            <p class="font-medium text-slate-700">To-do List (แอปจดบันทึกงาน) &copy; 2026</p>
+            <p>ออกแบบและพัฒนาโดย <span class="text-indigo-600 font-semibold">นายธีรพล วรสาร</span> | ข้อมูลจัดเก็บอัตโนมัติในเบราว์เซอร์ (LocalStorage)</p>
+        </div>
+    </footer>
+
+    <!-- Edit Task Modal -->
+    <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden animate-[fadeInSlide_0.2s_ease-out]">
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-4 flex items-center justify-between text-white">
+                <h3 class="text-lg font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square"></i> แก้ไขรายการงาน
+                </h3>
+                <button id="close-edit-modal" class="text-white/80 hover:text-white transition p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <form id="edit-task-form" class="p-6 space-y-4">
+                <input type="hidden" id="edit-task-id">
+                <div>
+                    <label for="edit-task-title" class="block text-sm font-medium text-slate-700 mb-1">
+                        ชื่อรายการงาน <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="edit-task-title" required
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="edit-task-desc" class="block text-sm font-medium text-slate-700 mb-1">
+                        รายละเอียดงาน
+                    </label>
+                    <textarea id="edit-task-desc" rows="3"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="edit-task-due-date" class="block text-sm font-medium text-slate-700 mb-1">
+                            วันที่กำหนดส่ง <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="date" id="edit-task-due-date" required
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="edit-task-status" class="block text-sm font-medium text-slate-700 mb-1">
+                            สถานะของงาน
+                        </label>
+                        <select id="edit-task-status"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="pending">กำลังดำเนินการ</option>
+                            <option value="completed">เสร็จแล้ว</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" id="cancel-edit-btn"
+                        class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">
+                        ยกเลิก
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-medium shadow-md transition">
+                        บันทึกการแก้ไข
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Delete Confirmation Modal (แทนการใช้ alert/confirm) -->
+    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center animate-[fadeInSlide_0.2s_ease-out]">
+            <div class="w-16 h-16 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-trash-can text-2xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 mb-2">ยืนยันการลบรายการงาน</h3>
+            <p class="text-sm text-slate-500 mb-6">คุณต้องการลบรายการงาน "<span id="delete-task-name" class="font-semibold text-slate-700"></span>" ใช่หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้</p>
+            <div class="flex justify-center gap-3">
+                <button id="cancel-delete-btn"
+                    class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">
+                    ยกเลิก
+                </button>
+                <button id="confirm-delete-btn"
+                    class="flex-1 px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-medium shadow-md transition">
+                    ลบรายการ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+            <span id="toast-message">บันทึกข้อมูลเรียบร้อยแล้ว</span>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // คีย์สำหรับเก็บข้อมูลใน LocalStorage
+        const STORAGE_KEY = 'todo_list_app_theeraphon_v1';
+
+        // ตัวแปรเก็บสถานะของแอป
+        let tasks = [];
+        let currentFilter = 'all';
+        let searchQuery = '';
+        let taskIdToDelete = null;
+
+        // อ้างอิง DOM Elements
+        const addTaskForm = document.getElementById('add-task-form');
+        const taskTitleInput = document.getElementById('task-title');
+        const taskDescInput = document.getElementById('task-desc');
+        const taskDueDateInput = document.getElementById('task-due-date');
+        const taskListEl = document.getElementById('task-list');
+        const emptyStateEl = document.getElementById('empty-state');
+        const searchInput = document.getElementById('search-input');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+
+        // Dashboard Stats Elements
+        const statTotalEl = document.getElementById('stat-total');
+        const statPendingEl = document.getElementById('stat-pending');
+        const statCompletedEl = document.getElementById('stat-completed');
+
+        // Edit Modal Elements
+        const editModal = document.getElementById('edit-modal');
+        const editTaskForm = document.getElementById('edit-task-form');
+        const editTaskId = document.getElementById('edit-task-id');
+        const editTaskTitle = document.getElementById('edit-task-title');
+        const editTaskDesc = document.getElementById('edit-task-desc');
+        const editTaskDueDate = document.getElementById('edit-task-due-date');
+        const editTaskStatus = document.getElementById('edit-task-status');
+
+        // Delete Modal Elements
+        const deleteModal = document.getElementById('delete-modal');
+        const deleteTaskName = document.getElementById('delete-task-name');
+        const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+
+        // ข้อมูลตัวอย่าง (Sample Data) สำหรับเปิดใช้งานครั้งแรก
+        function getDefaultTasks() {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+            const nextWeek = new Date(today);
+            nextWeek.setDate(today.getDate() + 5);
+
+            const formatDate = (d) => d.toISOString().split('T')[0];
+
+            return [
+                {
+                    id: 'sample-1',
+                    title: 'ส่งใบงานออกแบบแอปและฐานข้อมูล',
+                    description: 'จัดทำเอกสารรายละเอียดแอป To-do List โครงสร้างฐานข้อมูล และขั้นตอนการทำงานให้ครบถ้วน',
+                    dueDate: formatDate(today),
+                    status: 'pending'
+                },
+                {
+                    id: 'sample-2',
+                    title: 'อ่านหนังสือเตรียมสอบวิชาเขียนโปรแกรม',
+                    description: 'ทบทวนเรื่อง HTML, CSS, JavaScript และการใช้งาน LocalStorage เบื้องต้น',
+                    dueDate: formatDate(nextWeek),
+                    status: 'pending'
+                },
+                {
+                    id: 'sample-3',
+                    title: 'ออกแบบหน้าตาแอปพลิเคชัน (UI/UX)',
+                    description: 'เลือกโทนสีสันสดใส ฟอนต์ภาษาไทย และจัดวางตำแหน่งการ์ดสรุปผลให้ใช้งานง่าย',
+                    dueDate: formatDate(tomorrow),
+                    status: 'completed'
+                }
+            ];
+        }
+
+        // โหลดข้อมูลจาก LocalStorage
+        function loadTasks() {
+            try {
+                const storedData = localStorage.getItem(STORAGE_KEY);
+                if (storedData) {
+                    tasks = JSON.parse(storedData);
+                } else {
+                    tasks = getDefaultTasks();
+                    saveTasks();
+                }
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาดในการโหลดข้อมูล:', error);
+                tasks = getDefaultTasks();
+            }
+        }
+
+        // บันทึกข้อมูลลง LocalStorage
+        function saveTasks() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาดในการบันทึกข้อมูล:', error);
+            }
+        }
+
+        // แปลงวันที่เป็นรูปแบบภาษาไทย (เช่น 28 ธ.ค. 2569)
+        function formatThaiDate(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr + 'T00:00:00');
+            if (isNaN(date.getTime())) return dateStr;
+            return date.toLocaleDateString('th-TH', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        // แสดง Toast แจ้งเตือนมุมขวาล่าง
+        let toastTimeout;
+        function showToast(message, iconClass = 'fa-circle-check text-emerald-400') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.textContent = message;
+            toastIcon.className = `fa-solid ${iconClass} text-lg`;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        // ป้องกัน XSS เมื่อแสดงข้อความจากผู้ใช้
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // อัปเดตตัวเลขบน Dashboard
+        function updateStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.status === 'completed').length;
+            const pending = total - completed;
+
+            statTotalEl.textContent = total;
+            statPendingEl.textContent = pending;
+            statCompletedEl.textContent = completed;
+        }
+
+        // แสดงรายการงานทั้งหมดตามตัวกรองและคำค้นหา
+        function renderTasks() {
+            updateStats();
+
+            const filteredTasks = tasks.filter(task => {
+                const matchesFilter =
+                    currentFilter === 'all' || task.status === currentFilter;
+                const matchesSearch =
+                    task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    (task.description && task.description.toLowerCase().includes(searchQuery.toLowerCase()));
+                return matchesFilter && matchesSearch;
+            });
+
+            if (filteredTasks.length === 0) {
+                taskListEl.innerHTML = '';
+                emptyStateEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyStateEl.classList.add('hidden');
+
+            taskListEl.innerHTML = filteredTasks.map(task => {
+                const isCompleted = task.status === 'completed';
+
+                return `
+                    <article class="task-card bg-white rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-md transition border-l-4 ${isCompleted ? 'border-emerald-500 bg-emerald-50/30' : 'border-amber-500'} flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5 flex-grow">
+                            <!-- Checkbox สลับสถานะ -->
+                            <button onclick="toggleTaskStatus('${task.id}')"
+                                title="${isCompleted ? 'เปลี่ยนเป็นกำลังดำเนินการ' : 'ทำเครื่องหมายว่าเสร็จแล้ว'}"
+                                class="mt-1 flex-shrink-0 w-7 h-7 rounded-full border-2 flex items-center justify-center transition ${isCompleted ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-indigo-500 text-transparent hover:text-indigo-200'}">
+                                <i class="fa-solid fa-check text-xs"></i>
+                            </button>
+
+                            <div class="min-w-0 flex-grow">
+                                <div class="flex flex-wrap items-center gap-2 mb-1">
+                                    <h3 class="text-base sm:text-lg font-semibold break-words ${isCompleted ? 'line-through text-slate-400' : 'text-slate-800'}">
+                                        ${escapeHtml(task.title)}
+                                    </h3>
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${isCompleted ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                                        ${isCompleted ? '<i class="fa-solid fa-check mr-1"></i>เสร็จแล้ว' : '<i class="fa-solid fa-clock mr-1"></i>กำลังดำเนินการ'}
+                                    </span>
+                                </div>
+
+                                ${task.description ? `
+                                    <p class="text-sm mb-2 break-words ${isCompleted ? 'line-through text-slate-400' : 'text-slate-600'}">
+                                        ${escapeHtml(task.description)}
+                                    </p>
+                                ` : ''}
+
+                                <div class="flex items-center gap-2 text-xs font-medium ${isCompleted ? 'text-slate-400' : 'text-indigo-600'}">
+                                    <i class="fa-regular fa-calendar-days"></i>
+                                    <span>กำหนดส่ง: ${formatThaiDate(task.dueDate)}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ปุ่มแก้ไข / ลบ -->
+                        <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
+                            <button onclick="openEditModal('${task.id}')"
+                                class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-sm font-medium transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                                <span class="sm:inline">แก้ไข</span>
+                            </button>
+                            <button onclick="openDeleteModal('${task.id}')"
+                                class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-sm font-medium transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span class="sm:inline">ลบ</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // เพิ่มงานใหม่
+        addTaskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = taskTitleInput.value.trim();
+            const description = taskDescInput.value.trim();
+            const dueDate = taskDueDateInput.value;
+
+            if (!title || !dueDate) return;
+
+            const newTask = {
+                id: 'task-' + Date.now(),
+                title,
+                description,
+                dueDate,
+                status: 'pending'
+            };
+
+            tasks.unshift(newTask);
+            saveTasks();
+            renderTasks();
+
+            addTaskForm.reset();
+            // ตั้งค่าวันกำหนดส่งเริ่มต้นเป็นวันนี้อีกครั้ง
+            taskDueDateInput.value = new Date().toISOString().split('T')[0];
+
+            showToast('เพิ่มรายการงานใหม่เรียบร้อยแล้ว!');
+        });
+
+        // สลับสถานะงาน (pending <-> completed)
+        window.toggleTaskStatus = function(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            task.status = task.status === 'completed' ? 'pending' : 'completed';
+            saveTasks();
+            renderTasks();
+
+            if (task.status === 'completed') {
+                showToast('เย้! ทำเครื่องหมายว่างานเสร็จแล้ว', 'fa-circle-check text-emerald-400');
+            } else {
+                showToast('เปลี่ยนสถานะกลับเป็นกำลังดำเนินการ', 'fa-clock text-amber-400');
+            }
+        };
+
+        // เปิด Modal แก้ไขงาน
+        window.openEditModal = function(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            editTaskId.value = task.id;
+            editTaskTitle.value = task.title;
+            editTaskDesc.value = task.description || '';
+            editTaskDueDate.value = task.dueDate;
+            editTaskStatus.value = task.status;
+
+            editModal.classList.remove('hidden');
+            editModal.classList.add('flex');
+        };
+
+        // ปิด Modal แก้ไขงาน
+        function closeEditModal() {
+            editModal.classList.add('hidden');
+            editModal.classList.remove('flex');
+        }
+
+        document.getElementById('close-edit-modal').addEventListener('click', closeEditModal);
+        document.getElementById('cancel-edit-btn').addEventListener('click', closeEditModal);
+
+        // บันทึกการแก้ไขงาน
+        editTaskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = editTaskId.value;
+            const taskIndex = tasks.findIndex(t => t.id === id);
+            if (taskIndex === -1) return;
+
+            tasks[taskIndex] = {
+                ...tasks[taskIndex],
+                title: editTaskTitle.value.trim(),
+                description: editTaskDesc.value.trim(),
+                dueDate: editTaskDueDate.value,
+                status: editTaskStatus.value
+            };
+
+            saveTasks();
+            renderTasks();
+            closeEditModal();
+            showToast('อัปเดตข้อมูลรายการงานเรียบร้อยแล้ว!');
+        });
+
+        // เปิด Modal ยืนยันการลบ
+        window.openDeleteModal = function(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            taskIdToDelete = id;
+            deleteTaskName.textContent = task.title;
+            deleteModal.classList.remove('hidden');
+            deleteModal.classList.add('flex');
+        };
+
+        // ปิด Modal ยืนยันการลบ
+        function closeDeleteModal() {
+            taskIdToDelete = null;
+            deleteModal.classList.add('hidden');
+            deleteModal.classList.remove('flex');
+        }
+
+        document.getElementById('cancel-delete-btn').addEventListener('click', closeDeleteModal);
+
+        // ยืนยันการลบจริง
+        confirmDeleteBtn.addEventListener('click', () => {
+            if (!taskIdToDelete) return;
+            tasks = tasks.filter(t => t.id !== taskIdToDelete);
+            saveTasks();
+            renderTasks();
+            closeDeleteModal();
+            showToast('ลบรายการงานเรียบร้อยแล้ว', 'fa-trash-can text-rose-400');
+        });
+
+        // จัดการปุ่มตัวกรอง (Filter)
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach(b => {
+                    b.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                    b.classList.add('bg-slate-100', 'text-slate-600');
+                });
+                btn.classList.remove('bg-slate-100', 'text-slate-600');
+                btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+
+                currentFilter = btn.dataset.filter;
+                renderTasks();
+            });
+        });
+
+        // จัดการช่องค้นหา
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderTasks();
+        });
+
+        // เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บ
+        window.addEventListener('DOMContentLoaded', () => {
+            taskDueDateInput.value = new Date().toISOString().split('T')[0];
+            loadTasks();
+            renderTasks();
+        });
+    </script>
+</body>
+</html>
